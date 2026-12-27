@@ -1,0 +1,80 @@
+/* All motion lives here. Only transform and opacity are animated where possible (smooth on phones). */
+
+.header { transition: padding .3s var(--ease), background-color .3s; }
+.progress { position: fixed; top: 0; left: 0; z-index: 101; width: 100%; height: 3px; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+
+/* Underline that grows under menu links */
+.nav a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
+.nav a:hover::after, .nav a.active::after { transform: scaleX(1); transform-origin: left; }
+
+/* Buttons: lift + light sweep */
+.btn { position: relative; overflow: hidden; transition: translate .25s var(--ease), box-shadow .25s, background-color .25s, color .25s; }
+.btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45), transparent 65%); transform: translateX(-120%); }
+.btn:hover { box-shadow: 0 10px 30px rgba(245, 192, 90, .25); }
+.btn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease); }
+.btn-outline:hover { background: #fff; color: #111; }
+.btn .icon { transition: transform .25s var(--ease); }
+.btn:hover .icon:not(.down) { transform: translateX(4px); }
+.socials a { display: block; transition: color .2s, transform .25s var(--ease); }
+.socials a:hover { color: var(--gold); transform: translateY(-4px); }
+
+/* Hero entrance */
+.line { display: block; overflow: hidden; padding-bottom: .06em; }
+.line > span { display: block; animation: rise 1s var(--ease) both; }
+.line:nth-child(2) > span { animation-delay: .12s; }
+.line:nth-child(3) > span { animation-delay: .24s; }
+.intro { animation: fade-up .8s var(--ease) both; }
+.hello.intro { animation-delay: 0s; }
+.lead.intro { animation-delay: .5s; }
+.actions.intro { animation-delay: .65s; }
+.hero-copy .socials.intro { animation-delay: .8s; }
+
+/* Hero art: entrance, then follows the mouse (--x and --y are set by JavaScript) */
+.hero-art { animation: art-in 1.2s .2s var(--ease) both; }
+.hero-art img { transform: translate(var(--x, 0px), var(--y, 0px)); transition: transform .4s ease-out; }
+.spark { animation: twinkle 4s ease-in-out infinite; }
+
+/* Scroll reveal. The .js class means content stays visible if JavaScript fails. */
+.js .reveal { opacity: 0; translate: 0 40px; }
+.js .reveal.from-left { translate: -50px 0; }
+.js .reveal.from-right { translate: 50px 0; }
+.js .reveal { transition: opacity .8s var(--ease), translate .8s var(--ease), transform .3s var(--ease), border-color .3s; transition-delay: var(--delay, 0s), var(--delay, 0s), 0s, 0s; }
+.js .reveal.visible { opacity: 1; translate: 0 0; }
+
+/* Project cards */
+.filters button { transition: background-color .25s, color .25s, transform .25s var(--ease); }
+.filters button:hover { transform: translateY(-2px); }
+.project img { transition: transform .7s var(--ease), filter .4s; }
+.project:hover img, .project:focus-visible img { transform: scale(1.08); }
+.project-info { opacity: 0; transform: translateY(20px); transition: .4s var(--ease); }
+.project:hover .project-info, .project:focus-visible .project-info { opacity: 1; transform: none; }
+.project-arrow { transition: background-color .3s, color .3s, rotate .3s var(--ease); }
+.project:hover .project-arrow { background: var(--gold); border-color: var(--gold); color: #111; rotate: 45deg; }
+.project.pop { animation: pop .5s var(--ease) both; }
+
+/* Service cards: lift + gold spotlight that follows the mouse */
+.card::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), rgba(245, 192, 90, .18), transparent 70%); pointer-events: none; }
+.card:hover::before { opacity: 1; }
+.card:hover { transform: translateY(-8px); border-color: var(--gold); }
+
+.about-image img, .building img { transition: transform .8s var(--ease); }
+.about-image:hover img { transform: scale(1.03); }
+/* The old quote fades out first, then the new one fades in */
+.quote { opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
+.quote.active { opacity: 1; transform: none; transition: opacity .4s .25s, transform .4s .25s, visibility 0s .25s; }
+
+/* Touch screens have no hover, so always show project names */
+@media (hover: none) { .project-info { opacity: 1; transform: none; } }
+
+@keyframes rise { from { transform: translateY(110%); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(24px); } }
+@keyframes art-in { from { opacity: 0; transform: translateX(60px) scale(.96); } }
+@keyframes twinkle { 50% { transform: rotate(90deg) scale(.6); opacity: .4; } }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } }
+
+/* Respect users who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal, .js .reveal.from-left, .js .reveal.from-right { opacity: 1; translate: none; }
+}
